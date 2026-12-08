@@ -163,7 +163,7 @@ class SamsungAcClimate(SamsungAcEntity, ClimateEntity):
         self._attr_unique_id = self._duid
 
     @property
-    def temperature_unit(self) -> str:
+    def native_temperature_unit(self) -> str:
         opts = self._options
         if opts and opts.fahrenheit:
             return UnitOfTemperature.FAHRENHEIT
@@ -171,11 +171,11 @@ class SamsungAcClimate(SamsungAcEntity, ClimateEntity):
 
     @property
     def min_temp(self) -> float:
-        return 60 if self.temperature_unit == UnitOfTemperature.FAHRENHEIT else MIN_TEMP
+        return 60 if self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT else MIN_TEMP
 
     @property
     def max_temp(self) -> float:
-        return 86 if self.temperature_unit == UnitOfTemperature.FAHRENHEIT else MAX_TEMP
+        return 86 if self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT else MAX_TEMP
 
     @property
     def hvac_modes(self) -> list[HVACMode]:
@@ -262,12 +262,12 @@ class SamsungAcClimate(SamsungAcEntity, ClimateEntity):
         return HVACMode(mode) if mode else None
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         v = self._state.get(ATTR_TEMPNOW)
         return float(v) if v and v.lstrip("-").isdigit() else None
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         v = self._state.get(ATTR_TEMPSET)
         return float(v) if v and v.isdigit() else None
 
@@ -361,3 +361,9 @@ class SamsungAcClimate(SamsungAcEntity, ClimateEntity):
     async def async_get_power_debug_service(self, **kwargs: Any) -> ServiceResponse:
         """Return raw power-metering values, to characterize metering support."""
         return await self.coordinator.async_power_debug()
+
+# Home Assistant versions before the native climate API read the legacy names.
+# Register aliases only on those versions to avoid the newer API's deprecations.
+if not hasattr(ClimateEntity, "native_temperature_unit"):
+    for member in ("temperature_unit", "current_temperature", "target_temperature"):
+        setattr(SamsungAcClimate, member, getattr(SamsungAcClimate, f"native_{member}"))

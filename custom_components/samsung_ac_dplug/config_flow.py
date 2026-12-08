@@ -7,7 +7,8 @@ import ssl
 from collections.abc import Mapping
 from typing import Any
 
-import voluptuous as vol
+import voluptuous
+from homeassistant import data_entry_flow
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -30,6 +31,7 @@ from .const import (
     CONF_DUID,
     CONF_HOST,
     CONF_LIVE_UPDATES,
+    CONF_OUTDOOR_CELSIUS_OFFSET,
     CONF_SCAN_INTERVAL,
     CONF_TOKEN,
     DEFAULT_LIVE_UPDATES,
@@ -37,6 +39,10 @@ from .const import (
     DOMAIN,
     duid_to_mac,
 )
+
+
+# Use the validator expected by the running Home Assistant config-flow API.
+schema_backend = getattr(data_entry_flow, "probatio", voluptuous)
 
 
 class SamsungAcConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -77,7 +83,7 @@ class SamsungAcConfigFlow(ConfigFlow, domain=DOMAIN):
         # URLs are passed as placeholders: translation strings may not contain URLs.
         return self.async_show_form(
             step_id="onboard",
-            data_schema=vol.Schema({}),
+            data_schema=schema_backend.Schema({}),
             last_step=True,
             description_placeholders={
                 "python_url": "https://www.python.org/downloads/",
@@ -89,7 +95,7 @@ class SamsungAcConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             self._host = user_input[CONF_HOST].strip()
             return await self.async_step_token()
-        schema = vol.Schema({vol.Required(CONF_HOST, default=self._host or ""): str})
+        schema = schema_backend.Schema({schema_backend.Required(CONF_HOST, default=self._host or ""): str})
         return self.async_show_form(step_id="manual", data_schema=schema)
 
     async def async_step_token(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -119,7 +125,7 @@ class SamsungAcConfigFlow(ConfigFlow, domain=DOMAIN):
                 return await self._create()
         return self.async_show_form(
             step_id="token",
-            data_schema=vol.Schema({vol.Optional(CONF_TOKEN): str}),
+            data_schema=schema_backend.Schema({schema_backend.Optional(CONF_TOKEN): str}),
             errors=errors,
             description_placeholders={"host": self._host or ""},
             last_step=True,
@@ -132,7 +138,7 @@ class SamsungAcConfigFlow(ConfigFlow, domain=DOMAIN):
         self._set_confirm_only()
         return self.async_show_form(
             step_id="save_token",
-            data_schema=vol.Schema({}),
+            data_schema=schema_backend.Schema({}),
             description_placeholders={"host": self._host or "", "token": self._token or ""},
             last_step=True,
         )
@@ -165,7 +171,7 @@ class SamsungAcConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Optional(CONF_TOKEN): str}),
+            data_schema=schema_backend.Schema({schema_backend.Optional(CONF_TOKEN): str}),
             errors=errors,
             description_placeholders={"host": self._host or ""},
         )
@@ -191,8 +197,8 @@ class SamsungAcConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_update_reload_and_abort(
                     entry, data_updates={CONF_HOST: self._host}
                 )
-        schema = vol.Schema(
-            {vol.Required(CONF_HOST, default=entry.data[CONF_HOST]): str}
+        schema = schema_backend.Schema(
+            {schema_backend.Required(CONF_HOST, default=entry.data[CONF_HOST]): str}
         )
         return self.async_show_form(
             step_id="reconfigure", data_schema=schema, errors=errors
@@ -241,24 +247,28 @@ class SamsungAcConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class SamsungAcOptionsFlow(OptionsFlow):
-    """Configure updates and legacy DRC capabilities."""
+    """Configure updates, outdoor temperature and legacy DRC capabilities."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
         opts = self.config_entry.options
-        schema = vol.Schema(
+        schema = schema_backend.Schema(
             {
-                vol.Required(
+                schema_backend.Required(
                     CONF_LIVE_UPDATES,
                     default=opts.get(CONF_LIVE_UPDATES, DEFAULT_LIVE_UPDATES),
                 ): bool,
-                vol.Required(
+                schema_backend.Required(
                     CONF_SCAN_INTERVAL,
                     default=opts.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
-                ): vol.All(int, vol.Range(min=5, max=3600)),
-                vol.Optional(CONF_DRC_HEAT, default=opts.get(CONF_DRC_HEAT, False)): bool,
-                vol.Optional(CONF_DRC_PRESETS, default=opts.get(CONF_DRC_PRESETS, False)): bool,
+                ): schema_backend.All(int, schema_backend.Range(min=5, max=3600)),
+                schema_backend.Optional(
+                    CONF_OUTDOOR_CELSIUS_OFFSET,
+                    default=opts.get(CONF_OUTDOOR_CELSIUS_OFFSET, False),
+                ): bool,
+                schema_backend.Optional(CONF_DRC_HEAT, default=opts.get(CONF_DRC_HEAT, False)): bool,
+                schema_backend.Optional(CONF_DRC_PRESETS, default=opts.get(CONF_DRC_PRESETS, False)): bool,
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

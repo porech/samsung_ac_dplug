@@ -45,6 +45,29 @@ async def test_climate_fahrenheit_unit(hass):
     assert st.attributes["min_temp"] == 15.6
 
 
+async def test_set_temperature_converts_to_device_fahrenheit(hass):
+    from .common import STATE
+
+    state = {
+        **STATE,
+        "AC_ADD2_OPTIONCODE": "4",
+        "AC_FUN_TEMPNOW": "77",
+        "AC_FUN_TEMPSET": "73",
+    }
+    _, client = await setup_polling(hass, state)
+    entity_id = await _climate_id(hass)
+    assert hass.states.get(entity_id).attributes["current_temperature"] == 25.0
+
+    client.async_get_state.return_value = {**state, "AC_FUN_TEMPSET": "68"}
+    await hass.services.async_call(
+        "climate",
+        "set_temperature",
+        {ATTR_ENTITY_ID: entity_id, "temperature": 20},
+        blocking=True,
+    )
+    client.async_set.assert_any_await("AC_FUN_TEMPSET", "68")
+
+
 async def test_climate_without_capability_code(hass):
     from .common import STATE
 

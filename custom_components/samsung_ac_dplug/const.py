@@ -13,6 +13,7 @@ CONF_LIVE_UPDATES = "live_updates"
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_DRC_HEAT = "drc_heat"
 CONF_DRC_PRESETS = "drc_presets"
+CONF_OUTDOOR_CELSIUS_OFFSET = "outdoor_celsius_offset"
 
 DEFAULT_LIVE_UPDATES = True
 DEFAULT_SCAN_INTERVAL = 30  # seconds (polling, or fallback poll when live)

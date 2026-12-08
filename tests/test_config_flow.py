@@ -254,7 +254,7 @@ async def test_options_flow(hass):
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["step_id"] == "init"
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"live_updates": False, "scan_interval": 45}
+        result["flow_id"], {"live_updates": False, "scan_interval": 45, "outdoor_celsius_offset": True}
     )
     assert result["type"] == FlowResultType.CREATE_ENTRY
     assert result["data"] == {
@@ -262,4 +262,5 @@ async def test_options_flow(hass):
         "scan_interval": 45,
         "drc_heat": False,
         "drc_presets": False,
+        "outdoor_celsius_offset": True,
     }
