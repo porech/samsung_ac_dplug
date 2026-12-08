@@ -27,6 +27,7 @@ from .const import (
     ATTR_FILTER_TIME,
     ATTR_HUMIDITY,
     ATTR_OUTDOOR_TEMP,
+    CONF_OUTDOOR_CELSIUS_OFFSET,
     ATTR_TEMPNOW,
     ATTR_USED_POWER,
     ATTR_USED_TIME,
@@ -42,10 +43,14 @@ def _to_int(v: str | None) -> int | None:
     return int(v) if v and v.lstrip("-").isdigit() else None
 
 
-def _outdoor_c(v: str | None) -> float | None:
-    """AC_OUTDOOR_TEMP is reported in Fahrenheit -> convert to Celsius."""
-    i = _to_int(v)
-    return round((i - 32) * 5 / 9, 1) if i is not None else None
+def _outdoor_c(v: str | None, *, celsius_offset: bool) -> float | None:
+    """Decode the outdoor temperature in the selected wire format."""
+    raw = _to_int(v)
+    if raw is None:
+        return None
+    if celsius_offset:
+        return float(raw - 55)
+    return round((raw - 32) * 5 / 9, 1)
 
 
 def _error(v: str | None) -> str:
@@ -113,7 +118,6 @@ SENSORS: tuple[AcSensor, ...] = (
         key="outdoor_temperature",
         translation_key="outdoor_temperature",
         attr=ATTR_OUTDOOR_TEMP,
-        convert=_outdoor_c,
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
@@ -275,4 +279,12 @@ class SamsungAcSensor(SamsungAcEntity, SensorEntity):
     def native_value(self) -> Any:
         if self.entity_description.value_from_state is not None:
             return self.entity_description.value_from_state(self._state)
-        return self.entity_description.convert(self._state.get(self.entity_description.attr))
+        value = self._state.get(self.entity_description.attr)
+        if self.entity_description.attr == ATTR_OUTDOOR_TEMP:
+            return _outdoor_c(
+                value,
+                celsius_offset=self.coordinator.entry.options.get(
+                    CONF_OUTDOOR_CELSIUS_OFFSET, False
+                ),
+            )
+        return self.entity_description.convert(value)
