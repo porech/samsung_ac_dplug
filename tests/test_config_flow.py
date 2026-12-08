@@ -257,4 +257,9 @@ async def test_options_flow(hass):
         result["flow_id"], {"live_updates": False, "scan_interval": 45}
     )
     assert result["type"] == FlowResultType.CREATE_ENTRY
-    assert result["data"] == {"live_updates": False, "scan_interval": 45}
+    assert result["data"] == {
+        "live_updates": False,
+        "scan_interval": 45,
+        "drc_heat": False,
+        "drc_presets": False,
+    }

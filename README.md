@@ -132,6 +132,9 @@ The device id (DUID) and capabilities are discovered automatically.
   resilient on flaky networks).
 - **Refresh interval** (seconds): the polling interval when live updates are off, or the
   keepalive/fallback poll interval when they are on.
+- **Legacy DRC options**: for compatible `DRC-1.00` units that do not report an
+  option code, you can enable heating and Auto on a heat pump, or enable the
+  legacy presets if your model supports them.
 
 ## Removing the integration
 

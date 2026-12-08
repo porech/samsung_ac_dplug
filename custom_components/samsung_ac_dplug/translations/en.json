@@ -70,11 +70,15 @@
         "title": "Samsung AC options",
         "data": {
           "live_updates": "Live updates (persistent connection)",
-          "scan_interval": "Refresh interval (seconds)"
+          "scan_interval": "Refresh interval (seconds)",
+          "drc_heat": "Heating and Auto on legacy DRC",
+          "drc_presets": "Legacy DRC presets"
         },
         "data_description": {
           "live_updates": "Keep one persistent connection for instant push updates. If off, the integration polls and uses no persistent connection (more resilient).",
-          "scan_interval": "Polling interval when live updates are off; fallback/keepalive poll when they are on."
+          "scan_interval": "Polling interval when live updates are off; fallback/keepalive poll when they are on.",
+          "drc_heat": "Enable for a DRC heat pump that does not report its heating capability.",
+          "drc_presets": "Enable if your DRC unit supports Quiet, Good Sleep, Fast Turbo, d’light Cool and Smart Saver."
         }
       }
     }
@@ -87,6 +91,7 @@
             "state": {
               "none": "Off",
               "quiet": "Quiet",
+              "good_sleep": "Good Sleep",
               "fast_turbo": "Fast Turbo",
               "comfort": "Comfort",
               "dlight_cool": "d'light Cool",

@@ -58,7 +58,7 @@ async def test_legacy_drc_presets_without_capability_code(hass):
     from .common import STATE
 
     state = {k: v for k, v in STATE.items() if k != "AC_ADD2_OPTIONCODE"}
-    await setup_polling(hass, state, greeting="DRC-1.00")
+    await setup_polling(hass, state, greeting="DRC-1.00", options={"drc_presets": True})
     st = hass.states.get(await _climate_id(hass))
     assert st.attributes["preset_modes"] == [
         "none",
@@ -78,11 +78,22 @@ async def test_legacy_drc_hvac_without_capability_code(hass):
         for k, v in STATE.items()
         if k not in ("AC_ADD2_OPTIONCODE", "AC_WARM_CAPABILITY")
     }
-    await setup_polling(hass, state, greeting="DRC-1.00")
+    await setup_polling(hass, state, greeting="DRC-1.00", options={"drc_heat": True})
     st = hass.states.get(await _climate_id(hass))
 
     assert "heat" in st.attributes["hvac_modes"]
     assert "auto" in st.attributes["hvac_modes"]
+
+
+async def test_legacy_drc_cooling_only_does_not_expose_heat(hass):
+    from .common import STATE
+
+    state = {k: v for k, v in STATE.items() if k != "AC_ADD2_OPTIONCODE"}
+    state["AC_WARM_CAPABILITY"] = "0"
+    await setup_polling(hass, state, greeting="DRC-1.00", options={"drc_heat": True})
+    st = hass.states.get(await _climate_id(hass))
+    assert "heat" not in st.attributes["hvac_modes"]
+    assert st.attributes["preset_modes"] == ["none"]
 
 
 async def test_climate_fixed_vane_swing(hass):

@@ -36,6 +36,8 @@ from .const import (
     DEVICE_TO_HVAC,
     DEVICE_TO_PRESET,
     DEVICE_TO_SWING,
+    CONF_DRC_HEAT,
+    CONF_DRC_PRESETS,
     DOMAIN,
     FAN_TO_DEVICE,
     HVAC_TO_DEVICE,
@@ -181,7 +183,9 @@ class SamsungAcClimate(SamsungAcEntity, ClimateEntity):
         modes = [HVACMode.OFF, HVACMode.COOL, HVACMode.DRY, HVACMode.FAN_ONLY]
         opts = self._options
         heater = opts.heater if opts else bool((self._state.get(ATTR_WARM_CAP) or "0").isdigit() and int(self._state.get(ATTR_WARM_CAP) or 0) > 0)
-        if heater or self.coordinator.is_legacy_drc:
+        if opts is None and ATTR_WARM_CAP not in self._state and self.coordinator.is_legacy_drc:
+            heater = bool(self.coordinator.entry.options.get(CONF_DRC_HEAT, False))
+        if heater:
             modes += [HVACMode.HEAT, HVACMode.AUTO]
         return modes
 
@@ -208,7 +212,11 @@ class SamsungAcClimate(SamsungAcEntity, ClimateEntity):
         # are supported by observed DRC hardware.
         opts = self._options
         if not opts:
-            if self.coordinator.is_legacy_drc and ATTR_COMODE in self._state:
+            if (
+                self.coordinator.is_legacy_drc
+                and ATTR_COMODE in self._state
+                and self.coordinator.entry.options.get(CONF_DRC_PRESETS, False)
+            ):
                 return [
                     "none",
                     "quiet",

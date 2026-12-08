@@ -25,6 +25,8 @@ from samsung_dplug import (
 )
 
 from .const import (
+    CONF_DRC_HEAT,
+    CONF_DRC_PRESETS,
     CONF_DUID,
     CONF_HOST,
     CONF_LIVE_UPDATES,
@@ -239,7 +241,7 @@ class SamsungAcConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class SamsungAcOptionsFlow(OptionsFlow):
-    """Options: enable live (push) updates and set the refresh interval."""
+    """Configure updates and legacy DRC capabilities."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
@@ -255,6 +257,8 @@ class SamsungAcOptionsFlow(OptionsFlow):
                     CONF_SCAN_INTERVAL,
                     default=opts.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
                 ): vol.All(int, vol.Range(min=5, max=3600)),
+                vol.Optional(CONF_DRC_HEAT, default=opts.get(CONF_DRC_HEAT, False)): bool,
+                vol.Optional(CONF_DRC_PRESETS, default=opts.get(CONF_DRC_PRESETS, False)): bool,
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)
