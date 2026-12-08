@@ -71,11 +71,15 @@
         "data": {
           "live_updates": "Live updates (persistent connection)",
           "scan_interval": "Refresh interval (seconds)",
+          "drc_heat": "Heating and Auto on legacy DRC",
+          "drc_presets": "Legacy DRC presets",
           "outdoor_celsius_offset": "Outdoor temperature uses Celsius offset"
         },
         "data_description": {
           "live_updates": "Keep one persistent connection for instant push updates. If off, the integration polls and uses no persistent connection (more resilient).",
           "scan_interval": "Polling interval when live updates are off; fallback/keepalive poll when they are on.",
+          "drc_heat": "Enable for a DRC heat pump that does not report its heating capability.",
+          "drc_presets": "Enable if your DRC unit supports Quiet, Good Sleep, Fast Turbo, d’light Cool and Smart Saver.",
           "outdoor_celsius_offset": "Enable this if your firmware encodes the outdoor temperature as Celsius plus 55."
         }
       }
@@ -89,6 +93,7 @@
             "state": {
               "none": "Off",
               "quiet": "Quiet",
+              "good_sleep": "Good Sleep",
               "fast_turbo": "Fast Turbo",
               "comfort": "Comfort",
               "dlight_cool": "d'light Cool",

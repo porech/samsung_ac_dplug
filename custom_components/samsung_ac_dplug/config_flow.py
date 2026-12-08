@@ -26,6 +26,8 @@ from samsung_dplug import (
 )
 
 from .const import (
+    CONF_DRC_HEAT,
+    CONF_DRC_PRESETS,
     CONF_DUID,
     CONF_HOST,
     CONF_LIVE_UPDATES,
@@ -245,7 +247,7 @@ class SamsungAcConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class SamsungAcOptionsFlow(OptionsFlow):
-    """Configure updates and the outdoor temperature encoding."""
+    """Configure updates, outdoor temperature and legacy DRC capabilities."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
@@ -265,6 +267,8 @@ class SamsungAcOptionsFlow(OptionsFlow):
                     CONF_OUTDOOR_CELSIUS_OFFSET,
                     default=opts.get(CONF_OUTDOOR_CELSIUS_OFFSET, False),
                 ): bool,
+                schema_backend.Optional(CONF_DRC_HEAT, default=opts.get(CONF_DRC_HEAT, False)): bool,
+                schema_backend.Optional(CONF_DRC_PRESETS, default=opts.get(CONF_DRC_PRESETS, False)): bool,
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)
