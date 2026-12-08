@@ -80,6 +80,18 @@ async def test_sensor_values(hass):
     assert hass.states.get(_suffixed(hass, "sensor", "operating_time")).state == "10.0"
 
 
+async def test_outdoor_temperature_with_celsius_offset(hass):
+    from .common import STATE
+
+    await setup_polling(
+        hass,
+        {**STATE, "AC_OUTDOOR_TEMP": "52"},
+        options={"outdoor_celsius_offset": True},
+    )
+    outdoor = _suffixed(hass, "sensor", "outdoor_temperature")
+    assert hass.states.get(outdoor).state == "-3.0"
+
+
 async def test_energy_sensor(hass):
     from .common import STATE
 
