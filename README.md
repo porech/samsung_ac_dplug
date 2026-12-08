@@ -25,7 +25,7 @@ Protocol layer: [`pysamsung-dplug`](https://github.com/porech/pysamsung-dplug).
 - **Live push updates** with auto-reconnect (toggleable; falls back to polling).
 - **Guided config flow** with on-screen instructions for getting the unit onto Wi-Fi
   (WPS) and for acquiring (and saving) the token; **DHCP discovery**.
-- 100% local, no cloud.
+- Local control over DPLUG. Some units need a [network workaround](#keep-the-unit-connected) to stay on Wi-Fi.
 
 ## Supported devices
 
@@ -123,6 +123,19 @@ The config flow walks you through everything:
 
 The device id (DUID) and capabilities are discovered automatically.
 
+
+### Keep the unit connected
+
+Samsung retired the legacy Smart Appliance service on 1 December 2026. Some
+units repeatedly leave and rejoin Wi-Fi when their firmware's connectivity check
+fails. Home Assistant needs the unit to stay reachable on the LAN for discovery,
+token setup, and normal operation.
+
+If your unit keeps disconnecting, either block its Internet access while keeping
+local access to Home Assistant, or point the check's hostname at a local HTTP
+server that returns the expected response. See the [Wi-Fi troubleshooting
+guide](docs/legacy-connectivity.md) for both methods and how to verify the result.
+
 ## Options
 
 *Settings → Devices & Services → Samsung AC → Configure*:
@@ -149,6 +162,8 @@ unit, so it keeps working with the remote; the token stays valid if you add it b
 
 ## Troubleshooting
 
+- **Unit repeatedly goes unavailable or drops from Wi-Fi**: see
+  [Keep the unit connected](#keep-the-unit-connected) before repeating token setup.
 - **Can't connect / "unable to install"**: the unit accepts a single connection at a
   time, and after a library update PyPI can take a minute to propagate — a second restart
   usually resolves it.
