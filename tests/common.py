@@ -47,13 +47,13 @@ STATE = {
 }
 
 
-def _entry(live: bool) -> MockConfigEntry:
+def _entry(live: bool, options=None) -> MockConfigEntry:
     return MockConfigEntry(
         domain=DOMAIN,
         unique_id=DUID,
         title="Samsung AC F8:04:2E:3F:89:A6",
         data={"host": HOST, "token": "tok", "duid": DUID},
-        options={"live_updates": live, "scan_interval": 30},
+        options={"live_updates": live, "scan_interval": 30, **(options or {})},
     )
 
 
@@ -74,9 +74,9 @@ def _arm_api(mock):
     return mock
 
 
-async def setup_polling(hass, state=None):
+async def setup_polling(hass, state=None, *, options=None):
     """Set up the integration in polling mode; return (entry, client_mock)."""
-    entry = _entry(live=False)
+    entry = _entry(live=False, options=options)
     entry.add_to_hass(hass)
     with patch(f"{_INIT}.build_ssl_context", return_value=object()), patch(
         f"{_INIT}.SamsungAcClient"

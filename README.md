@@ -145,6 +145,9 @@ guide](docs/legacy-connectivity.md) for both methods and how to verify the resul
   resilient on flaky networks).
 - **Refresh interval** (seconds): the polling interval when live updates are off, or the
   keepalive/fallback poll interval when they are on.
+- **Outdoor temperature uses Celsius offset**: enable this for units that report
+  the outdoor reading as Celsius plus 55. For example, raw `52` means −3 °C on
+  these units. The default retains Fahrenheit decoding for existing setups.
 
 ## Removing the integration
 
@@ -172,7 +175,6 @@ unit, so it keeps working with the remote; the token stays valid if you add it b
 
 ## Notes
 
-- Outdoor temperature is reported by the firmware in °F and converted to °C.
 - Each indoor unit is an independent device with its own token.
 
 ## Credits
