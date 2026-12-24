@@ -3,6 +3,19 @@
 All notable changes to this integration are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## 1.1.4 — 2026-12-08
+
+### Fixed
+- Support Home Assistant 2026.12 climate temperature properties and config forms
+  while retaining compatibility with older versions (#32, #36).
+- Add a per-device option to decode outdoor temperatures as Celsius plus 55,
+  and omit zero cooling capacity from the device label (#27, #30, #35).
+
+### Documentation
+- Explain how to keep affected legacy units connected after the Samsung Smart
+  Appliance shutdown, using a firewall rule or a local DNS and HTTP response
+  (#33, #34).
+
 ## 1.1.3 — 2026-07-05
 
 ### Fixed
