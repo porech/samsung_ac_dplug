@@ -11,6 +11,8 @@ CONF_DUID = "duid"
 CONF_NAME = "name"
 CONF_LIVE_UPDATES = "live_updates"
 CONF_SCAN_INTERVAL = "scan_interval"
+CONF_DRC_HEAT = "drc_heat"
+CONF_DRC_PRESETS = "drc_presets"
 CONF_OUTDOOR_CELSIUS_OFFSET = "outdoor_celsius_offset"
 
 DEFAULT_LIVE_UPDATES = True
@@ -103,6 +105,7 @@ DEVICE_TO_SWING = {v: k for k, v in SWING_ALL_TO_DEVICE.items()}
 PRESET_TO_DEVICE = {
     "none": "Off",
     "quiet": "Quiet",
+    "good_sleep": "Sleep",
     "fast_turbo": "TurboMode",
     "comfort": "SoftCool",
     "dlight_cool": "DlightCool",

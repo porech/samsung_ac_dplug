@@ -145,6 +145,9 @@ guide](docs/legacy-connectivity.md) for both methods and how to verify the resul
   resilient on flaky networks).
 - **Refresh interval** (seconds): the polling interval when live updates are off, or the
   keepalive/fallback poll interval when they are on.
+- **Legacy DRC options**: for compatible `DRC-1.00` units that do not report an
+  option code, you can enable heating and Auto on a heat pump, or enable the
+  legacy presets if your model supports them.
 - **Outdoor temperature uses Celsius offset**: enable this for units that report
   the outdoor reading as Celsius plus 55. For example, raw `52` means −3 °C on
   these units. The default retains Fahrenheit decoding for existing setups.
