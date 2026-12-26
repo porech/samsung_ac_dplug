@@ -38,11 +38,29 @@ async def test_climate_capabilities_and_power_off(hass):
 async def test_climate_fahrenheit_unit(hass):
     from .common import STATE
 
-    await setup_polling(hass, {**STATE, "AC_ADD2_OPTIONCODE": "4"})  # FAHRENHEIT bit
+    # FAHRENHEIT bit, with a setpoint in the Fahrenheit range
+    await setup_polling(hass, {**STATE, "AC_ADD2_OPTIONCODE": "4", "AC_FUN_TEMPSET": "73"})
     st = hass.states.get(await _climate_id(hass))
     # The entity reports 60 °F as its min; HA converts to the system unit (°C),
     # so a value well below the 16 °C metric minimum proves the Fahrenheit path.
     assert st.attributes["min_temp"] == 15.6
+
+
+async def test_fahrenheit_bit_with_celsius_readings(hass):
+    """An AF-HS233WAV sets the Fahrenheit bit (43751) but reports Celsius."""
+    from .common import STATE
+
+    state = {
+        **STATE,
+        "AC_ADD2_OPTIONCODE": "43751",
+        "AC_FUN_TEMPNOW": "22",
+        "AC_FUN_TEMPSET": "22",
+    }
+    await setup_polling(hass, state)
+    st = hass.states.get(await _climate_id(hass))
+    assert st.attributes["current_temperature"] == 22.0
+    assert st.attributes["temperature"] == 22.0
+    assert st.attributes["min_temp"] == 16
 
 
 async def test_set_temperature_converts_to_device_fahrenheit(hass):
