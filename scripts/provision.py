@@ -63,7 +63,8 @@ def mac_from_arp(ip):
     return None
 
 # The unit's address and port while it is broadcasting the SMARTAIRCON network.
-AP_HOST = "192.168.1.254"
+# Units differ, so each address is probed before anything is sent to it.
+AP_HOSTS = ("192.168.1.254", "192.168.0.1")
 PORT = 2878
 
 # Public Samsung AC14K client certificate, required for the mutual-TLS handshake.
@@ -323,8 +324,8 @@ def probe(host, ctx, timeout=6.0):
     """Open the TLS connection and read the unit's greeting.
 
     Returns (is_dplug, mac): is_dplug is True only if the device speaks the DPLUG
-    protocol (greets with "DPLUG"); mac is the protocol DUID (its Wi-Fi MAC) if
-    the unit reports it, else None. Used to confirm we're really talking to a
+    protocol (greets with "DPLUG", or "DRC-1.00" on older units); mac is the
+    protocol DUID (its Wi-Fi MAC) if the unit reports it, else None. Used to confirm we're really talking to a
     Samsung air conditioner before doing anything.
     """
     try:
@@ -346,13 +347,13 @@ def probe(host, ctx, timeout=6.0):
                 data = ""
             if data:
                 buf += data
-                if "DPLUG" in buf:
+                if "DPLUG" in buf or "DRC-1.00" in buf:
                     dplug = True
                 m = _DUID_RE.search(buf)
                 if m:
                     return (True, _format_mac(m.group(1)))
             # Once greeted, ask the unit to identify itself (ignored on some units).
-            if not asked and ("InvalidateAccount" in buf or "DPLUG" in buf or not data):
+            if not asked and ("InvalidateAccount" in buf or dplug or not data):
                 try:
                     sock.sendall(b'<Request Type="DeviceList"></Request>\r\n')
                 except OSError:
@@ -385,14 +386,17 @@ def provision(ssid, password, auth_mode, encrypt_type, host, ctx, timeout=30):
     deadline = time.time() + timeout
     print("Connecting to the air conditioner...")
     while time.time() < deadline:
+        silent = False
         try:
             data = sock.recv(4096).decode("utf-8", "replace")
+            if not data:
+                break
+            buf += data
         except socket.timeout:
-            continue
-        if not data:
-            break
-        buf += data
-        if "InvalidateAccount" in buf and not sent:
+            # Some DRC-1.00 units never send InvalidateAccount: they greet, then
+            # wait for the first request.
+            silent = "DRC-1.00" in buf
+        if ("InvalidateAccount" in buf or silent) and not sent:
             sock.sendall((message + "\r\n").encode())
             sent = True
             print("Sending your Wi-Fi credentials...")
@@ -437,7 +441,7 @@ def main():
         help="encryption for WPA/WPA2 (default: AES)",
     )
     parser.add_argument(
-        "--host", default=AP_HOST, help="unit address in AP mode (default: %s)" % AP_HOST
+        "--host", help="unit address in AP mode (default: try %s)" % " and ".join(AP_HOSTS)
     )
     parser.add_argument(
         "--skip-protocol-check",
@@ -450,14 +454,19 @@ def main():
 
     # First make sure we're actually talking to a Samsung DPLUG air conditioner,
     # so we don't reconfigure some other device that happens to live at this IP.
-    is_dplug, mac = probe(args.host, ctx)
+    for host in [args.host] if args.host else AP_HOSTS:
+        is_dplug, mac = probe(host, ctx)
+        if is_dplug:
+            args.host = host
+            break
+    args.host = args.host or AP_HOSTS[0]
     if not is_dplug:
         if not args.skip_protocol_check:
             print(
-                "No Samsung air conditioner (DPLUG) responded at %s:%d.\n"
+                "No Samsung air conditioner (DPLUG) responded at %s (port %d).\n"
                 "Make sure the unit is in AP mode and the computer is connected to its\n"
                 "SMARTAIRCON network. To proceed anyway, re-run with --skip-protocol-check."
-                % (args.host, PORT)
+                % (args.host if args.host not in AP_HOSTS else " or ".join(AP_HOSTS), PORT)
             )
             sys.exit(1)
         print("Warning: couldn't confirm a DPLUG air conditioner at %s; continuing anyway.\n" % args.host)

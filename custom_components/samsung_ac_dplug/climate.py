@@ -163,7 +163,10 @@ class SamsungAcClimate(SamsungAcEntity, ClimateEntity):
     @property
     def native_temperature_unit(self) -> str:
         opts = self._options
-        if opts and opts.fahrenheit:
+        setpoint = self.native_target_temperature
+        # The Fahrenheit bit alone is not proof: some units set it and still report
+        # Celsius. The setpoint ranges (16-30 °C, 60-86 °F) do not overlap.
+        if opts and opts.fahrenheit and (setpoint is None or setpoint > MAX_TEMP):
             return UnitOfTemperature.FAHRENHEIT
         return UnitOfTemperature.CELSIUS
 
