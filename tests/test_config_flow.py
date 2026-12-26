@@ -262,3 +262,43 @@ async def test_options_flow(hass):
         "scan_interval": 45,
         "outdoor_celsius_offset": True,
     }
+
+
+@pytest.mark.parametrize("suffix", ["", "0000"])
+async def test_dhcp_discovery_updates_existing_host(hass, suffix):
+    from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
+
+    mac = "7825ADAABBCC"
+    duid = mac + suffix
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=duid,
+        data={
+            "host": "192.168.1.99",
+            "token": "tok",
+            "duid": duid,
+        },
+    )
+    entry.add_to_hass(hass)
+
+    info = DhcpServiceInfo(
+        ip=HOST,
+        hostname="ac",
+        macaddress=mac.lower(),
+    )
+
+    with patch(
+        f"{_FLOW}.async_probe", AsyncMock(return_value=True)
+    ) as probe:
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": "dhcp"}, data=info
+        )
+
+    assert result["type"] == FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert entry.data["host"] == HOST
+    assert entry.unique_id == duid
+    assert entry.data["duid"] == duid
+    assert entry.data["token"] == "tok"
+    probe.assert_not_awaited()
