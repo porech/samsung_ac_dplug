@@ -206,6 +206,14 @@ class SamsungAcConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_dhcp(self, discovery_info: DhcpServiceInfo) -> ConfigFlowResult:
         self._host = discovery_info.ip
         duid = discovery_info.macaddress.replace(":", "").replace("-", "").upper()
+
+        # Legacy Jungfrau units use MAC + "0000" as their DUID.
+        # Preserve the existing unique ID during DHCP rediscovery.
+        if self.hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, duid) is None:
+            legacy_duid = f"{duid}0000"
+            if self.hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, legacy_duid) is not None:
+                duid = legacy_duid
+
         await self.async_set_unique_id(duid)
         self._abort_if_unique_id_configured(updates={CONF_HOST: self._host})
         # Confirm it really is a DPLUG air-conditioner before bothering the user.
