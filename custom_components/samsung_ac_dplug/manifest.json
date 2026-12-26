@@ -8,7 +8,8 @@
     { "macaddress": "F8042E*" },
     { "macaddress": "F47B5E*" },
     { "macaddress": "8425DB*" },
-    { "macaddress": "5CF6DC*" }
+    { "macaddress": "5CF6DC*" },
+    { "macaddress": "7825AD*" }
   ],
   "documentation": "https://github.com/porech/samsung_ac_dplug",
   "integration_type": "device",
